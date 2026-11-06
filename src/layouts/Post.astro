@@ -1,6 +1,7 @@
 ---
 import 'katex/dist/katex.min.css';
 import Page from './Page.astro';
+import Minimap from '../components/Minimap.astro';
 import type { Section } from '../site';
 
 interface Props {
@@ -28,4 +29,5 @@ const dateLabel = date?.toLocaleDateString('en-CA', {
       <slot />
     </article>
   </div>
+  <Minimap />
 </Page>

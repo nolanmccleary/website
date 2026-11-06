@@ -1,6 +1,57 @@
 /* ------------------------------------------------------------------ *
  * melange — dark, warm, restrained.  Palette mirrors savq/melange-nvim.
+ * Type is Computer Modern (CMU Serif + CMU Typewriter), self-hosted.
  * ------------------------------------------------------------------ */
+
+@font-face {
+  font-family: "CMU Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/CMUSerif-Roman.woff2") format("woff2");
+}
+@font-face {
+  font-family: "CMU Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/CMUSerif-Italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "CMU Serif";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/CMUSerif-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "CMU Serif";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/CMUSerif-BoldItalic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "CMU Typewriter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/CMUTypewriter-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "CMU Typewriter";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/CMUTypewriter-Italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "CMU Typewriter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/CMUTypewriter-Bold.woff2") format("woff2");
+}
 
 :root {
   --bg: #292522;
@@ -20,10 +71,10 @@
   /* per-section accent; overridden on each page */
   --accent: var(--fg);
 
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: "CMU Serif", Georgia, "Times New Roman", serif;
+  --mono: "CMU Typewriter", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --measure: 68ch;
+  --measure: 74ch;
   --sidebar-w: 15rem;
   --sidebar-rail: 2.75rem;
 }
@@ -36,6 +87,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* responsive base: type + rem-based layout scale up on larger screens */
+  font-size: clamp(18px, 16px + 0.35vw, 23px);
 }
 
 body {
@@ -44,8 +97,8 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--sans);
-  font-size: 1.05rem;
-  line-height: 1.65;
+  font-size: 1.1rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -95,7 +148,7 @@ samp {
 
 .wrap {
   width: 100%;
-  max-width: 46rem;
+  max-width: 50rem;
   margin: 0 auto;
   padding: 2.5rem 1.5rem;
 }
@@ -121,7 +174,7 @@ samp {
 }
 .site-header .name {
   margin: 0;
-  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-size: clamp(2.2rem, 6vw, 3.8rem);
   letter-spacing: -0.02em;
   font-weight: 700;
 }
@@ -228,12 +281,12 @@ samp {
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--sidebar-w);
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   min-height: 100vh;
   transition: grid-template-columns 0.2s ease;
 }
 .layout.rail {
-  grid-template-columns: minmax(0, 1fr) var(--sidebar-rail);
+  grid-template-columns: var(--sidebar-rail) minmax(0, 1fr);
 }
 .layout > main {
   min-width: 0;
@@ -245,14 +298,14 @@ samp {
   align-self: start;
   height: 100vh;
   overflow-y: auto;
-  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
   background: var(--panel);
   padding: 1rem 0.9rem;
   font-size: 0.95rem;
 }
 .sidebar .toggle {
   display: block;
-  margin-left: auto;
+  margin-left: auto; /* sits against the content edge of the left sidebar */
   background: none;
   border: 1px solid var(--line);
   color: var(--muted);
@@ -475,6 +528,54 @@ samp {
 }
 
 /* ------------------------------------------------------------------ *
+ * Minimap — scaled thumbnail of the page with a translucent viewport
+ * slider (VSCode-style). Enabled by JS only when content overflows.
+ * ------------------------------------------------------------------ */
+
+.minimap {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 120px;
+  height: 100vh;
+  overflow: hidden;
+  z-index: 50;
+  cursor: grab;
+  display: none;
+}
+.minimap.dragging {
+  cursor: grabbing;
+}
+.minimap-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  opacity: 0.4;
+  filter: saturate(0.75);
+}
+.minimap-viewport {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background: var(--fg);
+  opacity: 0.1;
+  border-top: 1px solid var(--muted);
+  border-bottom: 1px solid var(--muted);
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.minimap:hover .minimap-viewport {
+  opacity: 0.2;
+}
+@media (max-width: 1320px) {
+  .minimap {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ *
  * Responsive: collapse the grid on narrow screens
  * ------------------------------------------------------------------ */
 
@@ -486,8 +587,8 @@ samp {
   .sidebar {
     position: static;
     height: auto;
-    border-left: none;
-    border-top: 1px solid var(--line);
+    border-right: none;
+    border-bottom: 1px solid var(--line);
   }
   .rail .sidebar .body {
     display: block;

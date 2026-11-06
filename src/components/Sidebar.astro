@@ -26,7 +26,7 @@ const topNav = [
 ---
 
 <aside class="sidebar">
-  <button class="toggle" type="button" aria-label="Collapse sidebar" data-sidebar-toggle>&rsaquo;</button>
+  <button class="toggle" type="button" aria-label="Collapse sidebar" data-sidebar-toggle>&lsaquo;</button>
   <div class="body">
     {
       secret ? (
@@ -102,7 +102,7 @@ const topNav = [
       const layout = btn.closest('.layout');
       if (!layout) return;
       const railed = layout.classList.toggle('rail');
-      btn.textContent = railed ? '‹' : '›';
+      btn.textContent = railed ? '›' : '‹';
       btn.setAttribute('aria-label', railed ? 'Expand sidebar' : 'Collapse sidebar');
     });
   }

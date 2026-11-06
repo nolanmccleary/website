@@ -1,0 +1,84 @@
+---
+// A VSCode-style minimap: a scaled thumbnail of the article with a translucent,
+// draggable viewport slider. Shown (via CSS/JS) only on wide screens where the
+// content overflows the viewport.
+---
+
+<div class="minimap" aria-hidden="true">
+  <div class="minimap-content"></div>
+  <div class="minimap-viewport"></div>
+</div>
+
+<script>
+  (() => {
+    const mini = document.querySelector<HTMLElement>('.minimap');
+    if (!mini) return;
+    const content = mini.querySelector<HTMLElement>('.minimap-content');
+    const viewport = mini.querySelector<HTMLElement>('.minimap-viewport');
+    const source =
+      document.querySelector<HTMLElement>('main .wrap') ?? document.querySelector<HTMLElement>('main');
+    if (!content || !viewport || !source) return;
+
+    // One-time static clone of the article as the thumbnail.
+    const clone = source.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+    clone.querySelectorAll('a').forEach((a) => a.removeAttribute('href'));
+    content.appendChild(clone);
+
+    let scale = 0.1;
+
+    const relayout = () => {
+      const w = mini.clientWidth || 120;
+      const sw = source.offsetWidth || 1;
+      scale = w / sw;
+      content.style.width = `${sw}px`;
+      content.style.transform = `scale(${scale})`;
+      update();
+    };
+
+    const update = () => {
+      const docH = document.documentElement.scrollHeight;
+      const winH = window.innerHeight;
+      if (docH <= winH + 8) {
+        mini.style.display = 'none';
+        return;
+      }
+      mini.style.display = 'block';
+      const scaledDocH = docH * scale;
+      const miniH = Math.min(scaledDocH, winH);
+      mini.style.height = `${miniH}px`;
+      const frac = Math.min(1, Math.max(0, window.scrollY / (docH - winH)));
+      const pan = Math.max(0, scaledDocH - miniH);
+      content.style.top = `${-pan * frac}px`;
+      const vpH = winH * scale;
+      viewport.style.height = `${vpH}px`;
+      viewport.style.top = `${frac * (miniH - vpH)}px`;
+    };
+
+    const jumpTo = (clientY: number) => {
+      const rect = mini.getBoundingClientRect();
+      const contentTop = parseFloat(content.style.top) || 0;
+      const yDoc = (clientY - rect.top - contentTop) / scale;
+      window.scrollTo({ top: yDoc - window.innerHeight / 2 });
+    };
+
+    let dragging = false;
+    mini.addEventListener('mousedown', (e) => {
+      dragging = true;
+      mini.classList.add('dragging');
+      jumpTo(e.clientY);
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', (e) => dragging && jumpTo(e.clientY));
+    window.addEventListener('mouseup', () => {
+      dragging = false;
+      mini.classList.remove('dragging');
+    });
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', relayout);
+    window.addEventListener('load', relayout);
+    relayout();
+    setTimeout(relayout, 300); // after fonts/KaTeX settle
+  })();
+</script>

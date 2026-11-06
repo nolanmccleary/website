@@ -16,9 +16,9 @@ const { title, description, section, currentSlug, rail = false } = Astro.props;
 
 <Base title={title} description={description} accent={ACCENT[section]}>
   <div class:list={['layout', { rail }]}>
+    <Sidebar section={section} currentSlug={currentSlug} />
     <main>
       <slot />
     </main>
-    <Sidebar section={section} currentSlug={currentSlug} />
   </div>
 </Base>
