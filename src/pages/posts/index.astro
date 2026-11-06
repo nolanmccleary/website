@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import Page from '../../layouts/Page.astro';
+
+const posts = (await getCollection('posts'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => (b.data.date?.valueOf() ?? 0) - (a.data.date?.valueOf() ?? 0));
+---
+
+<Page title="Posts — Nolan McCleary" section="posts" rail={true}>
+  <div class="stage">
+    <div>
+      <p class="section-title">posts</p>
+      {
+        posts.length === 0 ? (
+          <p class="tagline">Nothing here yet.</p>
+        ) : (
+          <ul class="entry-list">
+            {posts.map((p) => (
+              <li class="entry">
+                <a href={`/posts/${p.id}`}>{p.data.title}</a>
+                {p.data.date && (
+                  <span class="meta">
+                    {p.data.date.toLocaleDateString('en-CA', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </span>
+                )}
+                {p.data.description && <p class="desc">{p.data.description}</p>}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+</Page>

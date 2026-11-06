@@ -1,0 +1,23 @@
+---
+import { ACCENT } from '../site';
+
+const items = [
+  { href: '/posts', label: 'posts', accent: ACCENT.posts },
+  { href: '/projects', label: 'projects', accent: ACCENT.projects },
+  { href: '/resume', label: 'resume', accent: ACCENT.resume },
+];
+---
+
+<nav>
+  <ul class="menu">
+    {
+      items.map((item) => (
+        <li>
+          <a href={item.href} style={`--accent: ${item.accent}`}>
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

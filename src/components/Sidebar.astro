@@ -1,0 +1,109 @@
+---
+import { getCollection } from 'astro:content';
+import { ACCENT, type Section } from '../site';
+
+interface Props {
+  section: Section;
+  currentSlug?: string;
+}
+
+const { section, currentSlug } = Astro.props;
+const secret = section === 'shitposts';
+
+const byDate = (a: { data: { date?: Date } }, b: { data: { date?: Date } }) =>
+  (b.data.date?.valueOf() ?? 0) - (a.data.date?.valueOf() ?? 0);
+
+const posts = (await getCollection('posts')).filter((p) => !p.data.draft).sort(byDate);
+const shitposts = secret
+  ? (await getCollection('shitposts')).filter((p) => !p.data.draft).sort(byDate)
+  : [];
+
+const topNav = [
+  { href: '/posts', label: 'posts', key: 'posts', accent: ACCENT.posts },
+  { href: '/projects', label: 'projects', key: 'projects', accent: ACCENT.projects },
+  { href: '/resume', label: 'resume', key: 'resume', accent: ACCENT.resume },
+];
+---
+
+<aside class="sidebar">
+  <button class="toggle" type="button" aria-label="Collapse sidebar" data-sidebar-toggle>&rsaquo;</button>
+  <div class="body">
+    {
+      secret ? (
+        <nav>
+          <ul class="nav-top">
+            <li>
+              <a href="/" style="--accent: var(--muted)">
+                home
+              </a>
+            </li>
+          </ul>
+          <details open>
+            <summary style={`--accent: ${ACCENT.shitposts}`}>shitposts</summary>
+            <ul class="sublist" style={`--accent: ${ACCENT.shitposts}`}>
+              {shitposts.map((s) => (
+                <li>
+                  <a href={`/shitposts/${s.id}`} class={currentSlug === s.id ? 'current' : ''}>
+                    {s.data.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </nav>
+      ) : (
+        <nav>
+          <ul class="nav-top">
+            <li>
+              <a href="/" style="--accent: var(--muted)">
+                home
+              </a>
+            </li>
+            {topNav.map((t) => (
+              <li>
+                <a
+                  href={t.href}
+                  class={section === t.key ? 'active' : ''}
+                  style={`--accent: ${t.accent}`}
+                >
+                  {t.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <details open={section === 'posts'}>
+            <summary style={`--accent: ${ACCENT.posts}`}>posts</summary>
+            <ul class="sublist" style={`--accent: ${ACCENT.posts}`}>
+              {posts.length === 0 ? (
+                <li>
+                  <span class="meta">(none yet)</span>
+                </li>
+              ) : (
+                posts.map((p) => (
+                  <li>
+                    <a href={`/posts/${p.id}`} class={currentSlug === p.id ? 'current' : ''}>
+                      {p.data.title}
+                    </a>
+                  </li>
+                ))
+              )}
+            </ul>
+          </details>
+        </nav>
+      )
+    }
+  </div>
+</aside>
+
+<script>
+  // Horizontal collapse — progressive enhancement, no framework.
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-sidebar-toggle]')) {
+    btn.addEventListener('click', () => {
+      const layout = btn.closest('.layout');
+      if (!layout) return;
+      const railed = layout.classList.toggle('rail');
+      btn.textContent = railed ? '‹' : '›';
+      btn.setAttribute('aria-label', railed ? 'Expand sidebar' : 'Collapse sidebar');
+    });
+  }
+</script>

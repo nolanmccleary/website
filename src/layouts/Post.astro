@@ -1,0 +1,31 @@
+---
+import 'katex/dist/katex.min.css';
+import Page from './Page.astro';
+import type { Section } from '../site';
+
+interface Props {
+  title: string;
+  description?: string;
+  section: Extract<Section, 'posts' | 'shitposts'>;
+  currentSlug: string;
+  date?: Date;
+}
+
+const { title, description, section, currentSlug, date } = Astro.props;
+const dateLabel = date?.toLocaleDateString('en-CA', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<Page title={`${title} — Nolan McCleary`} description={description} section={section} currentSlug={currentSlug}>
+  <div class="wrap">
+    <p class="back"><a href={`/${section}`}>&larr; {section}</a></p>
+    <article class="prose">
+      <h1>{title}</h1>
+      {dateLabel && <p class="meta">{dateLabel}</p>}
+      <slot />
+    </article>
+  </div>
+</Page>

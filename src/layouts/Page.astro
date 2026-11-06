@@ -1,0 +1,24 @@
+---
+import Base from './Base.astro';
+import Sidebar from '../components/Sidebar.astro';
+import { ACCENT, type Section } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  section: Section;
+  currentSlug?: string;
+  rail?: boolean;
+}
+
+const { title, description, section, currentSlug, rail = false } = Astro.props;
+---
+
+<Base title={title} description={description} accent={ACCENT[section]}>
+  <div class:list={['layout', { rail }]}>
+    <main>
+      <slot />
+    </main>
+    <Sidebar section={section} currentSlug={currentSlug} />
+  </div>
+</Base>

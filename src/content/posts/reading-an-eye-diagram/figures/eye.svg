@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Stylized eye diagram">
+  <rect width="480" height="240" rx="8" fill="#34302C" />
+  <g stroke="#403A36" stroke-width="1">
+    <line x1="240" y1="24" x2="240" y2="216" />
+    <line x1="24" y1="120" x2="456" y2="120" />
+  </g>
+  <g fill="none" stroke-width="2.5" stroke-linecap="round">
+    <path d="M120,120 C180,56 300,56 360,120" stroke="#85B695" />
+    <path d="M120,120 C180,184 300,184 360,120" stroke="#85B695" />
+    <path d="M36,56 L120,120" stroke="#89B3B6" />
+    <path d="M36,184 L120,120" stroke="#89B3B6" />
+    <path d="M360,120 L444,56" stroke="#89B3B6" />
+    <path d="M360,120 L444,184" stroke="#89B3B6" />
+  </g>
+</svg>

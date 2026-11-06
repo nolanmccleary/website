@@ -1,0 +1,34 @@
+[
+  {
+    "title": "Spectra",
+    "description": "Adversarial test harness for perceptual hash algorithms.",
+    "icon": "🌈",
+    "links": {
+      "github": "https://github.com/nolanmccleary/spectra"
+    }
+  },
+  {
+    "title": "RC4 Decryption Engine",
+    "description": "Parallelized RC4 encryption/decryption on an Altera Cyclone V FPGA.",
+    "icon": "🔒",
+    "links": {
+      "github": "https://github.com/nolanmccleary/rc4_decryption_circuit"
+    }
+  },
+  {
+    "title": "Laser Projector",
+    "description": "Laser projector capable of drawing simple shapes and animations.",
+    "icon": "💡",
+    "links": {
+      "github": "https://github.com/nolanmccleary/BART"
+    }
+  },
+  {
+    "title": "Remote Voltage Monitor",
+    "description": "MQTT proxy and parallelized sensor code for transient event capture.",
+    "icon": "⚡",
+    "links": {
+      "github": "https://github.com/nolanmccleary/Remote_Voltage_Monitor"
+    }
+  }
+]
