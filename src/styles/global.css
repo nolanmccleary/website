@@ -571,6 +571,27 @@ samp {
   height: 80vh;
   border: none;
 }
+.resume-links {
+  margin-top: 0.8rem;
+  display: flex;
+  gap: 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+.resume-links a {
+  color: var(--accent);
+  border-bottom: none;
+}
+.resume-links a:hover {
+  color: var(--fg);
+}
+/* mobile browsers don't render PDFs in an iframe; show the links instead */
+.resume-note {
+  display: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: 0.4rem;
+}
 
 /* ------------------------------------------------------------------ *
  * Minimap — scaled thumbnail of the page with a translucent viewport
@@ -640,6 +661,12 @@ samp {
   }
   .sidebar .toggle {
     display: none;
+  }
+  .resume-card {
+    display: none;
+  }
+  .resume-note {
+    display: block;
   }
 }
 

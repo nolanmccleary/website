@@ -1,14 +1,14 @@
 ---
 title: "Pound-Drever-Hall on an FPGA"
 date: 2026-05-15
-description: "A hardware/software co-design of a Pound-Drever-Hall laser frequency lock on a Red Pitaya — from the Bessel-sideband theory and the feedback math down to the RTL."
+description: "Using digital logic to make a laser behave"
 ---
 
 This is a hardware/software co-design implementation of a [Pound-Drever-Hall](https://en.wikipedia.org/wiki/Pound%E2%80%93Drever%E2%80%93Hall_technique) (PDH) laser frequency locking system on a Red Pitaya STEMlab 125-14 (Xilinx Zynq XC7Z010 SoC). Real-time signal processing runs on the FPGA (PL), a TCP control server runs on the ARM cores (PS), and a Python client API drives it all from a host machine. Before getting to the implementation, it's worth building up why any of this is needed and how it actually works.
 
 ## Why would you want this?
 
-An ideal laser is a light source where the emitted field is perfectly coherent. In other words, if you sample the field at any two points in space or any two points in time, there's a deterministic phase relationship between them. This doesn't actually happen in practice. Various noise sources can introduce photons that are out of phase with the main field, and once those mix in, the aggregate phase of the beam starts doing something partially random. At that point the deterministic relationship breaks down and the beam is no longer coherent. This is a problem when the exact phase or frequency of the laser needs to be maintained. One example is gravitational wave detection, where the phase difference between two laser beams encodes spatial distortion from a passing wave. Another is optical communication using Phase-Shift Keying (PSK), where information is encoded in the relative phase of the carrier. And since frequency is just the first derivative of phase and wavelength follows from frequency, random phase noise also translates to wavelength jitter — which matters in applications like laser isotope separation, where the wavelength needs to sit on the absorption line of a specific isotope. There are a bunch of other examples but they won't be covered here.
+An ideal laser is a light source where the emitted field is perfectly coherent. In other words, if you sample the field at any two points in space or any two points in time, there's a deterministic phase relationship between them. This doesn't actually happen in practice. Various noise sources can introduce photons that are out of phase with the main field, and once those mix in, the aggregate phase of the beam starts doing something partially random. At that point the deterministic relationship breaks down and the beam is no longer coherent. This is a problem when the exact phase or frequency of the laser needs to be maintained. One example is gravitational wave detection, where the phase difference between two laser beams encodes spatial distortion from a passing wave. Another is optical communication using Phase-Shift Keying (PSK), where information is encoded in the relative phase of the carrier. And since frequency is just the first derivative of phase and wavelength follows from frequency, random phase noise also translates to wavelength jitter, which matters in applications like laser isotope separation, where the wavelength needs to sit on the absorption line of a specific isotope. There are a bunch of other examples but they won't be covered here.
 
 ![A clean laser spectrum](./figures/goodlaser.png) ![A noisy laser spectrum](./figures/badlaser.png)
 
@@ -20,7 +20,7 @@ PDH locking extracts frequency-offset information from a laser relative to a sta
 
 ### Modulation and sidebands
 
-The first thing we do is take a time-domain sinusoid — the laser beam — and modulate it with an electro-optic modulator (EOM), which periodically phase-shifts the signal at some modulation frequency. If we look at the modulated signal we see something that seems similar to multiple sinusoids of different frequencies superimposing on each other:
+The first thing we do is take a time-domain sinusoid and modulate it with an electro-optic modulator (EOM), which periodically phase-shifts the signal at some modulation frequency. If we look at the modulated signal we see something that seems similar to multiple sinusoids of different frequencies superimposing on each other:
 
 ![Modulated carrier, time domain](./figures/bessel1_gen.png) ![Modulated carrier, frequency domain](./figures/bessel2_gen.png)
 
@@ -54,7 +54,7 @@ $$
 J_0(\beta) \approx 1 - \frac{\beta^2}{4} \newline J_1(\beta) \approx \frac{\beta}{2}
 $$
 
-When $\beta$ is small the frequency spectrum shows three contributions: one large one at the carrier, and two smaller ones at the carrier $\pm$ the modulation frequency. These are the sidebands. Make $\beta$ larger and the higher Bessel terms start contributing, the spectrum sprouts more spikes, and we don't want that — so we keep $\beta$ small.
+When $\beta$ is small the frequency spectrum shows three contributions: one large one at the carrier, and two smaller ones at the carrier $\pm$ the modulation frequency. These are the sidebands. Make $\beta$ larger and the higher Bessel terms start contributing, the spectrum sprouts more spikes, and we don't want that, so we keep $\beta$ small.
 
 ### The cavity
 
@@ -86,7 +86,7 @@ $$
 P_{\rm ref} \approx \Re\{(F(\omega)F^*(\omega+\omega_m) - F^*(\omega)F(\omega-\omega_m))e^{i\omega_m t}\}
 $$
 
-$F(\omega)$ and $F(\omega \pm \omega_m)$ are complex constants; we add their real and imaginary components tip-to-tail to get a resultant vector, and that vector rotates around the origin at $\omega_m$ via the $e^{i\omega_m t}$ term. At any instant the reflected power we observe is this vector's projection onto the real axis — effectively a cosine wave at the modulation frequency whose amplitude is the resultant's magnitude. Demodulate that tone with a phase mixer and pass it through a low-pass filter to recover the DC term, and that DC term is the error signal:
+$F(\omega)$ and $F(\omega \pm \omega_m)$ are complex constants; we add their real and imaginary components tip-to-tail to get a resultant vector, and that vector rotates around the origin at $\omega_m$ via the $e^{i\omega_m t}$ term. At any instant the reflected power we observe is this vector's projection onto the real axis, effectively a cosine wave at the modulation frequency whose amplitude is the resultant's magnitude. Demodulate that tone with a phase mixer and pass it through a low-pass filter to recover the DC term, and that DC term is the error signal:
 
 $$
 \epsilon = \frac{1}{2}\Re\{(F(\omega)F^*(\omega+\omega_m) - F^*(\omega)F(\omega-\omega_m))e^{i\phi}\}
@@ -96,34 +96,13 @@ where $\phi$ is the mixer offset relative to the original modulating signal.
 
 ![PDH error-signal phasor construction](./figures/ccf_diagram.png)
 
-Imparting a phase shift on the modulator rotates the resultant vector $\gamma = F(\omega)F^*(\omega+\omega_m) - F^*(\omega)F(\omega-\omega_m)$, and the error signal is its projection onto the real axis. We want the projection to move as rapidly as possible outward in either direction as we detune from resonance, so we align $\gamma$ to lie along the real axis — in phase with the modulating tone — as much as possible across the detuning range. On the error-signal plot this corresponds to the modulation phase that produces the sharpest possible slope about resonance.
+Imparting a phase shift on the modulator rotates the resultant vector $\gamma = F(\omega)F^*(\omega+\omega_m) - F^*(\omega)F(\omega-\omega_m)$, and the error signal is its projection onto the real axis. We want the projection to move as rapidly as possible outward in either direction as we detune from resonance, so we align $\gamma$ to lie along the real axis, in phase with the modulating tone, as much as possible across the detuning range. On the error-signal plot this corresponds to the modulation phase that produces the sharpest possible slope about resonance.
 
 The toy error signal is odd-symmetric around resonance and monotonic in either direction *up to a point*. Past that point the derivative changes sign and the error signal is no longer reliable, which is why servo controllers are paired with a separate acquisition strategy (sweep-and-hold, or an auxiliary wide-range actuator) to get the laser close enough that the PDH slope is usable in the first place.
 
-Here is the Fabry-Perot reflection coefficient and the error signal in code — the complex vector traced above falls right out of it:
-
-```python
-def ref_coefficient(frequency, cav_len, r, n):
-    omega = frequency * 2 * np.pi
-    fsr = C / (2 * n * cav_len)
-    z = np.exp(1j * omega / fsr)
-    return r * (z - 1) / (1 - r**2 * z)
-
-
-def pdh_error(omega, wm, r, n, cav_len, demod_offset):
-    theta = demod_offset * np.pi / 180
-
-    F0 = ref_coefficient(frequency=omega,      cav_len=cav_len, r=r, n=n)
-    Fp = ref_coefficient(frequency=omega + wm, cav_len=cav_len, r=r, n=n)
-    Fm = ref_coefficient(frequency=omega - wm, cav_len=cav_len, r=r, n=n)
-
-    term = F0 * np.conj(Fm) - np.conj(F0) * Fp
-    return np.cos(theta) * np.imag(term) + np.sin(theta) * np.real(term)
-```
-
 ### Orthogonal demodulation
 
-In practice we extract the magnitude of that power phasor with an IQ mixer, independent of its phase offset relative to our IQ signals. The only random phase error we can't account for in the RF design comes from the EOM's residual amplitude modulation (RAM), which shows up as a phase shift on the photodiode output — and realistically that stays well under $\pm\frac{\pi}{3}$. So we square the LPF outputs of both mixer ports and add them to recover the squared magnitude of the phasor, then sign the result from the I-port output (positive if I is positive, negative otherwise). That gives a clean, phase-insensitive error signal.
+In practice we extract the magnitude of that power phasor with an IQ mixer, independent of its phase offset relative to our IQ signals. The only random phase error we can't account for in the RF design comes from the EOM's residual amplitude modulation (RAM), which shows up as a phase shift on the photodiode output, and realistically that stays well under $\pm\frac{\pi}{3}$. So we square the LPF outputs of both mixer ports and add them to recover the squared magnitude of the phasor, then sign the result from the I-port output (positive if I is positive, negative otherwise). That gives a clean, phase-insensitive error signal.
 
 > **TL;DR:** beam → EOM → cavity → photodiode → demodulator. The sidebands carry the error signal; demodulating them recovers it, and from there we can generate a control signal to correct the laser.
 
@@ -131,7 +110,7 @@ In practice we extract the magnitude of that power phasor with an IQ mixer, inde
 
 Having an error signal is only half the job; we still have to feed it back to the laser in a way that actually converges. I find it much more powerful and rewarding to think of control theory as a form of applied recursion than as a bag of block-diagram hacks implemented through black-box MATLAB code.
 
-The open-loop transfer function is the product of all loop components, $\alpha = \hat{K}\hat{G}\hat{H}$. Using negative feedback — feeding the last output back to be subtracted from the input — the closed-loop response is
+The open-loop transfer function is the product of all loop components, $\alpha = \hat{K}\hat{G}\hat{H}$. Using negative feedback, feeding the last output back to be subtracted from the input, the closed-loop response is
 
 $$
 e = x - y\newline
@@ -162,7 +141,7 @@ and its stability is set by the roots of $1 + H(s)e^{-s\tau} = 0$.
 
 ![Control loop: system diagram and Bode plots](./figures/control_1.png)
 
-Working on the imaginary axis, we define unity gain as the frequency where the open-loop gain magnitude hits one ($|\alpha(f_{UG})| = 1 = 0\,\text{dB}$) and the phase margin as $\phi_m = \pi + \angle\alpha(f_{UG})$ — how much room we have before $\angle\alpha = \pi$ at unity gain lands us on a pole. The error response $\frac{e}{x} = \frac{1}{1+\alpha}$ bumps up near unity gain, where $|1+\alpha|$ is smallest; this *servo bump* is the frequency at which the controller is worst at tracking disturbances, since modes there contribute disproportionately to the loop's lifetime error.
+Working on the imaginary axis, we define unity gain as the frequency where the open-loop gain magnitude hits one ($|\alpha(f_{UG})| = 1 = 0\,\text{dB}$) and the phase margin as $\phi_m = \pi + \angle\alpha(f_{UG})$, how much room we have before $\angle\alpha = \pi$ at unity gain lands us on a pole. The error response $\frac{e}{x} = \frac{1}{1+\alpha}$ bumps up near unity gain, where $|1+\alpha|$ is smallest; this *servo bump* is the frequency at which the controller is worst at tracking disturbances, since modes there contribute disproportionately to the loop's lifetime error.
 
 ### The noise tradeoff
 
@@ -172,7 +151,7 @@ $$
 \frac{y_1}{n_1} = \frac{1}{1+\alpha} \newline \frac{y_1}{n_5} = -\frac{\alpha}{H(1+\alpha)}
 $$
 
-As we approach ideal negative feedback ($|\alpha| \to \infty$, $\angle\alpha = 0$), laser-noise sensitivity goes to zero while sensor-noise sensitivity approaches $-\frac{1}{H}$. So high gain at the frequencies of interest suppresses laser noise at the expense of injecting more sensor noise, which the loop *can't* correct because it's inside the measurement. That tradeoff — plant vs sensor noise — has to be weighed during design.
+As we approach ideal negative feedback ($|\alpha| \to \infty$, $\angle\alpha = 0$), laser-noise sensitivity goes to zero while sensor-noise sensitivity approaches $-\frac{1}{H}$. So high gain at the frequencies of interest suppresses laser noise at the expense of injecting more sensor noise, which the loop *can't* correct because it's inside the measurement. That tradeoff, plant vs sensor noise, has to be weighed during design.
 
 Laser noise itself is a mix of Gaussian white noise and flicker noise, with a PSD of the form
 
@@ -180,7 +159,7 @@ $$
 S_{n}(f) = \frac{h_{-1}}{f} + h_{0}
 $$
 
-White noise is fundamentally just adding entropy: it washes out the structure of the Lorentzian line uniformly. Flicker noise, on the other hand, is a comically dressed villain who loudly proclaims "I will change your laser's frequency for a relatively long period of time and mess up your frequency spectrum in the process" — it squeezes the sides of the line inward and makes the top more pointy, because small, long-lived frequency deviations are statistically more likely than large ones.
+White noise is fundamentally just adding entropy: it washes out the structure of the Lorentzian line uniformly. Flicker noise, on the other hand, is a comically dressed villain who loudly proclaims "I will change your laser's frequency for a relatively long period of time and mess up your frequency spectrum in the process." It squeezes the sides of the line inward and makes the top more pointy, because small, long-lived frequency deviations are statistically more likely than large ones.
 
 ### Tuning
 
@@ -189,7 +168,7 @@ White noise is fundamentally just adding entropy: it washes out the structure of
 We generally optimize two of {performance, bandwidth, robustness} at the expense of the third, so it makes sense to fix a minimum robustness and optimize from there:
 
 1. Maximize $f_{UG}$. Unity gain marks the boundary between good control and poor control; pushing it out increases the effective bandwidth.
-2. Maintain $\frac{\pi}{6} < \phi_m < \frac{\pi}{3}$. A larger margin buys stability but a slower system. Remember that every time we wind the phase back in the frequency domain we impart a delay in the time domain — push the loop too fast and the next pulse reaches a node before the last one has dissipated, which is positive feedback wearing a trench coat.
+2. Maintain $\frac{\pi}{6} < \phi_m < \frac{\pi}{3}$. A larger margin buys stability but a slower system. Remember that every time we wind the phase back in the frequency domain we impart a delay in the time domain. Push the loop too fast and the next pulse reaches a node before the last one has dissipated, which is positive feedback.
 3. For $f < f_{UG}$, keep $\angle\alpha > -\frac{2}{3}\pi$ so no poles sneak into the active range.
 
 In practice: add a small sinusoidal probe to the DC setpoint and sweep it to measure the open-loop gain across the band, assess stability (unity gain, margins), then substitute $\alpha$ back into the noise-sensitivity functions and confirm the closed loop rejects as much noise as possible relative to the open loop.
@@ -198,7 +177,7 @@ In practice: add a small sinusoidal probe to the DC setpoint and sweep it to mea
 
 ## The system
 
-With the theory settled, the design philosophy is simple: anything that needs to be fast and/or deterministic and/or interacts with the physical world is done on the FPGA, anything that doesn't but still needs to touch the FPGA is done on the hard processor (ARM Cortex-A9), and everything else is done client-side. The system is similar to [Linien](https://github.com/linien-org/linien), albeit much less polished and much more hackable. Hackability here means direct control over as much of the RTL as possible — you can wire the inputs and outputs of basically any two modules together however you want, which makes rapid ad-hoc lab tests easy. So it's not only a laser-spectroscopy lock, but also a lightweight oscilloscope, spectrum analyzer, PID controller, FIR filter, and function generator, all in one.
+With the theory settled, the design philosophy is simple: anything that needs to be fast and/or deterministic and/or interacts with the physical world is done on the FPGA, anything that doesn't but still needs to touch the FPGA is done on the hard processor (ARM Cortex-A9), and everything else is done client-side. The system is similar to [Linien](https://github.com/linien-org/linien), albeit much less polished and much more hackable. Hackability here means direct control over as much of the RTL as possible. You can wire the inputs and outputs of basically any two modules together however you want, which makes rapid ad-hoc lab tests easy. So it's not only a laser-spectroscopy lock, but also a lightweight oscilloscope, spectrum analyzer, PID controller, FIR filter, and function generator, all in one.
 
 ![System block diagram](./figures/PDH_Full.png)
 
@@ -212,7 +191,7 @@ Dotted lines are control/callback signals routed to and from submodules by the P
 
 The command word is 32 bits: `[31]` reset, `[30]` strobe, `[29:26]` command code, `[25:0]` payload. Every transaction has the PS write the word twice, first with strobe low and then with strobe high. The FPGA passes the raw GPIO input through a 3-stage flip-flop synchronizer before decoding it, handling the clock-domain crossing between the PS AXI bus and the 125 MHz fabric clock. A posedge detector on the synchronized strobe fires when that edge comes through, latching the command word and executing it on the same cycle. The callback register is combinatorial off the current state, so it's valid at that same point, and a 1-cycle interrupt fires coincident with the strobe edge. The C server is blocked on a `read()` of `/dev/uio/pdh_uio`, which unblocks when the interrupt fires, and the callback register gets sampled.
 
-`CMD_GET_FRAME` is different: no interrupt fires on the strobe. The DMA state machine runs its sequence (BRAM fill at the decimated rate, then an AXI4 burst to DDR over HP0), and the interrupt fires when the transfer is done. The server waits on `select()` with a timeout computed from the decimation depth rather than blocking indefinitely. `CMD_IDLE` generates no interrupt at all — it just resets the DMA state machine back to armed so the next `CMD_GET_FRAME` starts clean. The reset bit is completely separate from the strobe path and goes straight to the synchronous reset chain.
+`CMD_GET_FRAME` is different: no interrupt fires on the strobe. The DMA state machine runs its sequence (BRAM fill at the decimated rate, then an AXI4 burst to DDR over HP0), and the interrupt fires when the transfer is done. The server waits on `select()` with a timeout computed from the decimation depth rather than blocking indefinitely. `CMD_IDLE` generates no interrupt at all. It just resets the DMA state machine back to armed so the next `CMD_GET_FRAME` starts clean. The reset bit is completely separate from the strobe path and goes straight to the synchronous reset chain.
 
 ## PID controller
 
@@ -220,7 +199,7 @@ The command word is 32 bits: `[31]` reset, `[30]` strobe, `[29:26]` command code
 
 This is the digital realization of the loop filter from the control section. The input has the setpoint subtracted, passes through the input gain stage (`egain`), and splits into three paths: $K_p$ directly, $K_d$ via the EMA block, and $K_i$ through the running integrator (`sum_r`). The three products are summed, scaled by the output gain, and then the bias is added.
 
-The derivative path is worth explaining since it isn't a standard differentiator. The core keeps a running exponential moving average of the error (`yk_r`), and $K_d$ multiplies the difference between the current error and that average. That difference is the deviation of the error from its recent mean, which approximates the derivative without being as noise-sensitive as a true differentiator; the alpha parameter sets the EMA time constant. The integrator saturates at $\pm 2^{\texttt{satwidth}}$ and freezes in whichever direction would push it further when the output is already railed — standard anti-windup. Without it the integrator winds up to full scale any time the system is outside the lock pull-in range and then takes forever to recover. The output is 14-bit unsigned offset-binary (DAC code), with 0 V mapped to code 8191, and a decimation parameter slows the PID update rate independently of the NCO, ADC, and DMA, which all keep running at full rate.
+The derivative path is worth explaining since it isn't a standard differentiator. The core keeps a running exponential moving average of the error (`yk_r`), and $K_d$ multiplies the difference between the current error and that average. That difference is the deviation of the error from its recent mean, which approximates the derivative without being as noise-sensitive as a true differentiator; the alpha parameter sets the EMA time constant. The integrator saturates at $\pm 2^{\texttt{satwidth}}$ and freezes in whichever direction would push it further when the output is already railed. Standard anti-windup. Without it the integrator winds up to full scale any time the system is outside the lock pull-in range and then takes forever to recover. The output is 14-bit unsigned offset-binary (DAC code), with 0 V mapped to code 8191, and a decimation parameter slows the PID update rate independently of the NCO, ADC, and DMA, which all keep running at full rate.
 
 > **TL;DR:** standard PID with an EMA derivative and integrator anti-windup. $K_p/K_i/K_d$ are Q15 fractions; the input and output gain stages let you scale without touching the individual terms.
 
@@ -234,7 +213,7 @@ The structure is a 32-tap direct-form filter with a registered saturating adder 
 
 ![FIR adder tree](./figures/fir_adder_tree.png)
 
-The coefficients are a windowed sinc — the ideal lowpass impulse response truncated to 32 samples and multiplied by a window.
+The coefficients are a windowed sinc, the ideal lowpass impulse response truncated to 32 samples and multiplied by a window.
 
 ![Windowed-sinc coefficients over the input samples](./figures/windowed_sinc.png)
 

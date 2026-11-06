@@ -4,12 +4,16 @@ import Page from '../layouts/Page.astro';
 const pdf = '/files/mccleary_resume1.pdf';
 ---
 
-<Page title="Resume — Nolan McCleary" section="resume">
+<Page title="Resume · Nolan McCleary" section="resume">
   <div class="wrap">
     <p class="section-title">resume</p>
     <div class="resume-card">
-      <iframe src={pdf} title="Nolan McCleary — resume" loading="lazy"></iframe>
+      <iframe src={pdf} title="Nolan McCleary resume" loading="lazy"></iframe>
     </div>
-    <p class="back"><a href={pdf} download>download pdf ↗</a></p>
+    <p class="resume-links">
+      <a href={pdf} target="_blank" rel="noreferrer">open pdf ↗</a>
+      <a href={pdf} download>download ↗</a>
+    </p>
+    <p class="resume-note">Your browser may not preview the PDF inline. Use the links above.</p>
   </div>
 </Page>

@@ -1,0 +1,8 @@
+content/
+node_modules/
+dist/
+.astro/
+.vercel/
+.git/
+out/
+.next/

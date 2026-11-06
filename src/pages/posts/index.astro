@@ -7,7 +7,7 @@ const posts = (await getCollection('posts'))
   .sort((a, b) => (b.data.date?.valueOf() ?? 0) - (a.data.date?.valueOf() ?? 0));
 ---
 
-<Page title="Posts — Nolan McCleary" section="posts" rail={true}>
+<Page title="Posts · Nolan McCleary" section="posts" rail={true}>
   <div class="stage">
     <div>
       <p class="section-title">posts</p>

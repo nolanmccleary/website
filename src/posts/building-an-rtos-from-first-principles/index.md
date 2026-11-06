@@ -1,7 +1,7 @@
 ---
 title: "Building an RTOS From First Principles"
 date: 2026-08-22
-description: "Introducing Kairos"
+description: "A9 go brrr"
 ---
 
 ## Contents
