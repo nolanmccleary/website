@@ -12,12 +12,12 @@ const schema = z.object({
 const stripIndex = ({ entry }: { entry: string }) => entry.replace(/\/index\.md$/, '');
 
 const posts = defineCollection({
-  loader: glob({ pattern: '**/index.md', base: './src/content/posts', generateId: stripIndex }),
+  loader: glob({ pattern: '**/index.md', base: './src/posts', generateId: stripIndex }),
   schema,
 });
 
 const shitposts = defineCollection({
-  loader: glob({ pattern: '**/index.md', base: './src/content/shitposts', generateId: stripIndex }),
+  loader: glob({ pattern: '**/index.md', base: './src/shitposts', generateId: stripIndex }),
   schema,
 });
 

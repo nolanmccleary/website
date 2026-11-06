@@ -1,6 +1,13 @@
 ---
 import Page from '../../layouts/Page.astro';
-import projects from '../../data/projects.json';
+import projectsData from '../../data/projects.json';
+
+type Project = {
+  title: string;
+  description: string;
+  links: { github: string; homepage?: string; post?: string };
+};
+const projects = projectsData as Project[];
 ---
 
 <Page title="Projects — Nolan McCleary" section="projects" rail={true}>
@@ -11,20 +18,18 @@ import projects from '../../data/projects.json';
         {
           projects.map((p) => (
             <li class="entry">
-              <div>
-                <span class="icon">{p.icon}</span>
-                <strong>{p.title}</strong>
-              </div>
+              <strong>{p.title}</strong>
               <p class="desc">{p.description}</p>
               <div class="proj-links">
                 <a href={p.links.github} rel="noreferrer" target="_blank">
                   github ↗
                 </a>
-                {'homepage' in p.links && (p.links as { homepage?: string }).homepage && (
-                  <a href={(p.links as { homepage?: string }).homepage} rel="noreferrer" target="_blank">
+                {p.links.homepage && (
+                  <a href={p.links.homepage} rel="noreferrer" target="_blank">
                     site ↗
                   </a>
                 )}
+                {p.links.post && <a href={`/posts/${p.links.post}`}>writeup →</a>}
               </div>
             </li>
           ))

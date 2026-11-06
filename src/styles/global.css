@@ -171,6 +171,8 @@ samp {
 
 .site-header {
   text-align: center;
+  max-width: 44rem;
+  margin: 0 auto;
 }
 .site-header .name {
   margin: 0;
@@ -482,6 +484,52 @@ samp {
   color: inherit;
 }
 
+/* collapsible code / detail blocks */
+.prose details {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 0.5rem 0.9rem;
+  margin: 1.25rem 0;
+}
+.prose details > summary {
+  cursor: pointer;
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  list-style: none;
+}
+.prose details > summary::-webkit-details-marker {
+  display: none;
+}
+.prose details > summary::before {
+  content: "▸ ";
+  color: var(--dim);
+}
+.prose details[open] > summary::before {
+  content: "▾ ";
+}
+.prose details[open] > summary {
+  margin-bottom: 0.6rem;
+}
+.prose details pre {
+  margin: 0.4rem 0 0.1rem;
+}
+
+/* two adjacent images on one line render side by side */
+.prose p:has(> img + img) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  align-items: flex-start;
+}
+.prose p:has(> img + img) img {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+
 /* math */
 .prose .katex-display {
   overflow-x: auto;
@@ -496,9 +544,6 @@ samp {
  * Resume
  * ------------------------------------------------------------------ */
 
-.entry .icon {
-  margin-right: 0.4rem;
-}
 .proj-links {
   margin-top: 0.45rem;
   display: flex;

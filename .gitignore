@@ -280,5 +280,9 @@ next-env.d.ts
 /.next/
 /out/
 
+
+/content/
+
+
 package-lock.json
 .vercel

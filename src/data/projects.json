@@ -1,16 +1,23 @@
 [
   {
-    "title": "Spectra",
-    "description": "Adversarial test harness for perceptual hash algorithms.",
-    "icon": "🌈",
+    "title": "Kairos",
+    "description": "A dual-core EDF real-time kernel for the ARM Cortex-A9, built from the boot vector up.",
     "links": {
-      "github": "https://github.com/nolanmccleary/spectra"
+      "github": "https://github.com/nolanmccleary/kairos",
+      "post": "building-an-rtos-from-first-principles"
+    }
+  },
+  {
+    "title": "Pound-Drever-Hall Laser Lock",
+    "description": "A Pound-Drever-Hall laser frequency lock co-designed across FPGA fabric, ARM, and a Python client.",
+    "links": {
+      "github": "https://github.com/AI-83-Capstone-Team/Pound-Drever-Hall",
+      "post": "pound-drever-hall-on-an-fpga"
     }
   },
   {
     "title": "RC4 Decryption Engine",
     "description": "Parallelized RC4 encryption/decryption on an Altera Cyclone V FPGA.",
-    "icon": "🔒",
     "links": {
       "github": "https://github.com/nolanmccleary/rc4_decryption_circuit"
     }
@@ -18,7 +25,6 @@
   {
     "title": "Laser Projector",
     "description": "Laser projector capable of drawing simple shapes and animations.",
-    "icon": "💡",
     "links": {
       "github": "https://github.com/nolanmccleary/BART"
     }
@@ -26,7 +32,6 @@
   {
     "title": "Remote Voltage Monitor",
     "description": "MQTT proxy and parallelized sensor code for transient event capture.",
-    "icon": "⚡",
     "links": {
       "github": "https://github.com/nolanmccleary/Remote_Voltage_Monitor"
     }

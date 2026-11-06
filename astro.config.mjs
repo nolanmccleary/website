@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { unified } from '@astrojs/markdown-remark';
 import { defineConfig } from 'astro/config';
 import rehypeKatex from 'rehype-katex';
+import rehypeSlug from 'rehype-slug';
 import remarkMath from 'remark-math';
 
 // Hand-written TextMate theme mirroring the melange neovim palette/mapping.
@@ -15,7 +16,7 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath],
-      rehypePlugins: [rehypeKatex],
+      rehypePlugins: [rehypeSlug, rehypeKatex],
     }),
     shikiConfig: {
       theme: melange,
