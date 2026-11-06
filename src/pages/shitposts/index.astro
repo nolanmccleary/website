@@ -5,11 +5,6 @@ import Page from '../../layouts/Page.astro';
 const shitposts = (await getCollection('shitposts'))
   .filter((p) => !p.data.draft)
   .sort((a, b) => (b.data.date?.valueOf() ?? 0) - (a.data.date?.valueOf() ?? 0));
-
-// Writing entries that only ever linked out to GitHub (no post body).
-const external = [
-  { title: 'Probabilistic SLAM (Now with EKF)', href: 'https://github.com/nolanmccleary/SLAM/tree/main' },
-];
 ---
 
 <Page title="shitposts" section="shitposts" rail={true}>
@@ -21,15 +16,6 @@ const external = [
           shitposts.map((p) => (
             <li class="entry">
               <a href={`/shitposts/${p.id}`}>{p.data.title}</a>
-            </li>
-          ))
-        }
-        {
-          external.map((e) => (
-            <li class="entry">
-              <a href={e.href} rel="noreferrer" target="_blank">
-                {e.title} ↗
-              </a>
             </li>
           ))
         }
