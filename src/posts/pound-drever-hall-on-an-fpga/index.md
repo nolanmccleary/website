@@ -16,7 +16,7 @@ An ideal laser is a light source where the emitted field is perfectly coherent. 
 
 ## How PDH works
 
-PDH locking extracts frequency-offset information from a laser relative to a stable reference (e.g. a cavity). The method works by phase-modulating the laser beam to generate sidebands, which can be described using the Bessel expansion of a modulated sinusoid. The cavity reflects the carrier and sidebands differently, encoding frequency detuning into a phase shift of the reflected light. By demodulating this signal at the modulation frequency, we recover an error signal that is directly sensitive to frequency offset.
+PDH locking extracts frequency-offset information from a laser relative to a stable reference (e.g. a cavity). The method works by phase-modulating the laser beam (via EOM) to generate sidebands, which can be described using the Bessel expansion of a modulated sinusoid. The cavity reflects the carrier and sidebands differently, encoding frequency detuning into a phase shift of the reflected light. By demodulating this signal at the modulation frequency, we recover an error signal that is directly sensitive to frequency offset.
 
 ### Modulation and sidebands
 
@@ -76,29 +76,22 @@ $$
 F(\omega) = \frac{E_{out}}{E_{in}} = \frac{\gamma - \alpha e^{-j\beta L}}{1 - \gamma\alpha e^{-j\beta L}}
 $$
 
-Either way, the cavity encodes frequency offset into the phase of the reflected carrier, which is all we need.
-
 ### The error signal
 
-With the reflected field in hand we can write the reflected power. Dropping the DC terms and higher harmonics (they demodulate to zero against the base tone), the part we care about is
+With the reflected field in hand we can write the reflected power. Here we drop the DC terms and higher harmonics (they demodulate to zero against the base tone after low-pass filtering). Structurally we want power do to the following reason. Right now we basically have a 3-signal frequency comb: the laser's carrier frequency and the two sidebands which are equal to the carrier plus or minus the modulating frequency. These are on the order of terahertz at the moment because the laser's carrier frequency is also on the scale of terahertz. However, if we multiply this comb by the complex conjugate, we see that we can cancel out this carrier offset in the sidebands and extract some useful terms like so. 
 
 $$
 P_{\rm ref} \approx \Re\{(F(\omega)F^*(\omega+\omega_m) - F^*(\omega)F(\omega-\omega_m))e^{i\omega_m t}\}
 $$
 
-$F(\omega)$ and $F(\omega \pm \omega_m)$ are complex constants; we add their real and imaginary components tip-to-tail to get a resultant vector, and that vector rotates around the origin at $\omega_m$ via the $e^{i\omega_m t}$ term. At any instant the reflected power we observe is this vector's projection onto the real axis, effectively a cosine wave at the modulation frequency whose amplitude is the resultant's magnitude. Demodulate that tone with a phase mixer and pass it through a low-pass filter to recover the DC term, and that DC term is the error signal:
+The main thing to keep in mind here is the vector expressed by F will rotate by 180 degrees when the direction of frequency offset reverses and will increase in magnitude as the degree of offset increases. We can think of this like having a complex vector spinning around the origin at modulation frequency and flipping over it whenever the sign of our frequency offset reverses. This means if we were to take the dot product between this vector and any other non-orthogonal complex vector rotating at modulation frequency, we'd expect that dot product to also reverse sign when the direction of frequency offset reverses sign.
 
 $$
 \epsilon = \frac{1}{2}\Re\{(F(\omega)F^*(\omega+\omega_m) - F^*(\omega)F(\omega-\omega_m))e^{i\phi}\}
 $$
 
-where $\phi$ is the mixer offset relative to the original modulating signal.
 
-![PDH error-signal phasor construction](./figures/ccf_diagram.png)
-
-Imparting a phase shift on the modulator rotates the resultant vector $\gamma = F(\omega)F^*(\omega+\omega_m) - F^*(\omega)F(\omega-\omega_m)$, and the error signal is its projection onto the real axis. We want the projection to move as rapidly as possible outward in either direction as we detune from resonance, so we align $\gamma$ to lie along the real axis, in phase with the modulating tone, as much as possible across the detuning range. On the error-signal plot this corresponds to the modulation phase that produces the sharpest possible slope about resonance.
-
-The toy error signal is odd-symmetric around resonance and monotonic in either direction *up to a point*. Past that point the derivative changes sign and the error signal is no longer reliable, which is why servo controllers are paired with a separate acquisition strategy (sweep-and-hold, or an auxiliary wide-range actuator) to get the laser close enough that the PDH slope is usable in the first place.
+We achieve the above term practically using a photodiode, which creates a current proportional to instantaneous optical power, followed by a transimpedance amplifier (TIA) to convert the current to voltage, followed by a phase mixer to take the dot product between the voltage signal and another signal driven at modulating frequency, here $\phi$ is the mixer offset relative to the original modulating signal.
 
 ### Orthogonal demodulation
 
