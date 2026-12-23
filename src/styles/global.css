@@ -221,15 +221,15 @@ samp {
   margin: 0;
 }
 .menu a {
-  color: var(--accent, var(--fg));
+  color: var(--dim);
   font-size: clamp(1.5rem, 4vw, 2.1rem);
   font-weight: 650;
   border-bottom: none;
-  opacity: 0.85;
-  transition: opacity 0.15s ease;
+  transition: color 0.15s ease;
 }
-.menu a:hover {
-  opacity: 1;
+.menu a:hover,
+.menu a:focus-visible {
+  color: var(--accent, var(--fg));
 }
 
 /* a vertical list of entries (posts / projects / shitposts) */
