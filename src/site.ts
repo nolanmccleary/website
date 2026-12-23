@@ -13,9 +13,9 @@ export const SITE = {
 export type Section = 'posts' | 'projects' | 'resume' | 'shitposts' | 'home';
 
 export const ACCENT: Record<Section, string> = {
-  posts: 'var(--yellow)',
-  projects: 'var(--green)',
+  posts: 'var(--gold)',
+  projects: 'var(--purple)',
   resume: 'var(--cyan)',
-  shitposts: 'var(--magenta)',
+  shitposts: 'var(--red)',
   home: 'var(--fg)',
 };

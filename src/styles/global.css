@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------ *
- * melange — dark, warm, restrained.  Palette mirrors savq/melange-nvim.
+ * verdigris — dark, cool, restrained.  Palette mirrors nolanmccleary/verdigris.nvim.
  * Type is Computer Modern (CMU Serif + CMU Typewriter), self-hosted.
  * ------------------------------------------------------------------ */
 
@@ -54,18 +54,20 @@
 }
 
 :root {
-  --bg: #292522;
-  --panel: #34302c;
-  --line: #403a36;
-  --dim: #867462;
-  --muted: #c1a78e;
-  --fg: #ece1d7;
+  --bg: #1A2825;
+  --panel: #22352F;
+  --line: #2B433C;
+  --dim: #5E8378;
+  --muted: #9BD8BA;
+  --fg: #D9E8E0;
 
-  --yellow: #ebc06d;
-  --green: #85b695;
-  --cyan: #89b3b6;
+  --yellow: #C2854A; /* copper — code blocks keep their own gold */
+  --green: #5EDEA2;
+  --cyan: #73C0CA;
   --blue: #a3a9ce;
   --magenta: #cf9bc2;
+  --purple: #b380b0;
+  --gold: #ebc06d;
   --red: #d47766;
 
   /* per-section accent; overridden on each page */
@@ -176,12 +178,13 @@ samp {
 }
 .site-header .name {
   margin: 0;
+  color: var(--green);
   font-size: clamp(2.2rem, 6vw, 3.8rem);
   letter-spacing: -0.02em;
   font-weight: 700;
 }
 .site-header .name .accent {
-  color: var(--yellow);
+  color: var(--green);
 }
 .site-header .tagline {
   margin: 0.6rem 0 0;
